@@ -1,0 +1,1 @@
+podman run -it --rm --name janus -p 8088:8088 -p 5002:5002/udp -p 20000-40000:20000-40000/udp -v %cd%\streaming.jcfg:/usr/local/etc/janus/janus.plugin.streaming.jcfg -v %cd%\janus.jcfg:/usr/local/etc/janus/janus.jcfg canyan/janus-gateway

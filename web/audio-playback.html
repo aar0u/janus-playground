@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Microphone Playback</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+    button { font-size: 1.2em; padding: 10px 20px; }
+  </style>
+</head>
+<body>
+  <h1>Live Microphone Playback</h1>
+  <button id="startBtn">Start Mic</button>
+  <button id="stopBtn" disabled>Stop Mic</button>
+  <p id="status"></p>
+  <script>
+    let stream;
+    let audioContext;
+    let source;
+
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const status = document.getElementById('status');
+
+
+    // Check for getUserMedia support
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = 'getUserMedia is not supported in this browser.';
+      startBtn.disabled = true;
+      console.error('navigator.mediaDevices or getUserMedia is undefined:', navigator.mediaDevices);
+    } else {
+      console.log('getUserMedia is supported.');
+    }
+
+    startBtn.onclick = async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('getUserMedia is not available.');
+        }
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        source = audioContext.createMediaStreamSource(stream);
+        source.connect(audioContext.destination);
+        status.textContent = 'Microphone is live!';
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        console.log('Microphone stream started:', stream);
+      } catch (err) {
+        status.textContent = 'Error: ' + err.name + ' - ' + err.message;
+        console.error('getUserMedia error:', err);
+      }
+    };
+
+    stopBtn.onclick = () => {
+      if (source) source.disconnect();
+      if (audioContext) audioContext.close();
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+      status.textContent = 'Microphone stopped.';
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+    };
+  </script>
+</body>
+</html>

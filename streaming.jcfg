@@ -1,0 +1,15 @@
+rtp_audio: {
+        type = "rtp"
+        id = 8
+        description = "Microphone Audio Stream"
+        metadata = "Audio Stream from Microphone"
+        audio = true
+        video = false
+        audioport = 5002
+        audiopt = 111
+        audiocodec = "opus"
+        videoport = 5004
+        videopt = 100
+        videocodec = "vp8"
+        # secret = "adminpwd"
+}
